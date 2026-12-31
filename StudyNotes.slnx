@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="src/StudyNotes.App/StudyNotes.App.csproj" />
+  <Project Path="src/StudyNotes.Core/StudyNotes.Core.csproj" />
+  <Project Path="tests/StudyNotes.Tests/StudyNotes.Tests.csproj" />
+</Solution>

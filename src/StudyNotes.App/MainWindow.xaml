@@ -1,0 +1,139 @@
+<Window x:Class="StudyNotes.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:md="clr-namespace:StudyNotes.App"
+        xmlns:study="clr-namespace:StudyNotes.Core;assembly=StudyNotes.Core"
+        Title="Питання та відповіді" Width="1280" Height="820" MinWidth="900" MinHeight="520"
+        Icon="notes.ico" WindowStartupLocation="CenterScreen" Background="{StaticResource WindowBrush}">
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="Visible"/>
+        <Style x:Key="Muted" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{StaticResource MutedBrush}"/>
+            <Setter Property="FontSize" Value="12"/>
+        </Style>
+    </Window.Resources>
+    <Grid Margin="12">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="230" MinWidth="160"/>
+            <ColumnDefinition Width="8"/>
+            <ColumnDefinition Width="370" MinWidth="220"/>
+            <ColumnDefinition Width="8"/>
+            <ColumnDefinition Width="*" MinWidth="380"/>
+        </Grid.ColumnDefinitions>
+
+        <Border Background="{StaticResource PanelBrush}" CornerRadius="8" Padding="6">
+            <ListBox ItemsSource="{Binding Categories}" SelectedItem="{Binding Category}" BorderThickness="0" Background="Transparent"
+                     HorizontalContentAlignment="Stretch" AutomationProperties.Name="Теми" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <DockPanel>
+                            <TextBlock DockPanel.Dock="Right" Text="{Binding Progress}" Style="{StaticResource Muted}" VerticalAlignment="Center" Margin="8,0,0,0" ToolTip="Знаю / усього"/>
+                            <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis"/>
+                        </DockPanel>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+                <ListBox.ItemContainerStyle>
+                    <Style TargetType="ListBoxItem" BasedOn="{StaticResource {x:Type ListBoxItem}}">
+                        <Setter Property="MinHeight" Value="0"/>
+                        <Setter Property="Padding" Value="10,5"/>
+                        <Setter Property="AutomationProperties.Name" Value="{Binding Name}"/>
+                    </Style>
+                </ListBox.ItemContainerStyle>
+            </ListBox>
+        </Border>
+        <GridSplitter Grid.Column="1" HorizontalAlignment="Stretch" Background="Transparent"/>
+
+        <DockPanel Grid.Column="2">
+            <Grid DockPanel.Dock="Top" Margin="0,0,0,8">
+                <TextBox x:Name="SearchBox" Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}" FontSize="15" AutomationProperties.Name="Пошук"/>
+                <TextBlock Text="Пошук (Ctrl+F)" IsHitTestVisible="False" Margin="12,0" VerticalAlignment="Center">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock" BasedOn="{StaticResource Muted}">
+                            <Setter Property="Visibility" Value="Collapsed"/>
+                            <Style.Triggers><DataTrigger Binding="{Binding Search}" Value=""><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
+            </Grid>
+            <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+                <ComboBox ItemsSource="{Binding Filters, Mode=OneTime}" SelectedItem="{Binding Filter}" Width="140" AutomationProperties.Name="Показати"/>
+                <Button DockPanel.Dock="Right" Content="Імпорт" Click="OnImport" ToolTip="Прочитати питання з теки з файлами .md"/>
+                <TextBlock Text="{Binding Status}" Style="{StaticResource Muted}" VerticalAlignment="Center" Margin="12,0,0,0" TextWrapping="Wrap"/>
+            </DockPanel>
+            <Border Background="{StaticResource PanelBrush}" CornerRadius="8" Padding="6">
+                <ListBox x:Name="QuestionList" ItemsSource="{Binding Questions}" SelectedItem="{Binding Selected}" BorderThickness="0" Background="Transparent"
+                         HorizontalContentAlignment="Stretch" AutomationProperties.Name="Питання" ScrollViewer.HorizontalScrollBarVisibility="Disabled" VirtualizingPanel.VirtualizationMode="Recycling">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <DockPanel>
+                                <Ellipse DockPanel.Dock="Left" Width="8" Height="8" Margin="0,6,10,0" VerticalAlignment="Top">
+                                    <Ellipse.Style>
+                                        <Style TargetType="Ellipse">
+                                            <Setter Property="Stroke" Value="{StaticResource MutedBrush}"/>
+                                            <Setter Property="Fill" Value="Transparent"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding Mark}" Value="{x:Static study:StudyMark.Known}"><Setter Property="Fill" Value="{StaticResource KnownBrush}"/><Setter Property="Stroke" Value="{StaticResource KnownBrush}"/></DataTrigger>
+                                                <DataTrigger Binding="{Binding Mark}" Value="{x:Static study:StudyMark.Repeat}"><Setter Property="Fill" Value="{StaticResource RepeatBrush}"/><Setter Property="Stroke" Value="{StaticResource RepeatBrush}"/></DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Ellipse.Style>
+                                </Ellipse>
+                                <TextBlock DockPanel.Dock="Right" Text="★" Foreground="{StaticResource RepeatBrush}" Margin="6,0,0,0" Visibility="{Binding Favorite, Converter={StaticResource Visible}}"/>
+                                <TextBlock Text="{Binding Question}" TextWrapping="Wrap"/>
+                            </DockPanel>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                    <ListBox.ItemContainerStyle>
+                        <Style TargetType="ListBoxItem" BasedOn="{StaticResource {x:Type ListBoxItem}}">
+                            <Setter Property="MinHeight" Value="0"/>
+                            <Setter Property="Padding" Value="10,5"/>
+                            <Setter Property="AutomationProperties.Name" Value="{Binding Question}"/>
+                        </Style>
+                    </ListBox.ItemContainerStyle>
+                </ListBox>
+            </Border>
+        </DockPanel>
+        <GridSplitter Grid.Column="3" HorizontalAlignment="Stretch" Background="Transparent"/>
+
+        <Border Grid.Column="4" Background="{StaticResource PanelBrush}" CornerRadius="8" Padding="20,16">
+            <DockPanel Visibility="{Binding HasQuestion, Converter={StaticResource Visible}}">
+                <DockPanel DockPanel.Dock="Top">
+                    <CheckBox DockPanel.Dock="Right" Content="Ховати відповіді" Focusable="False" IsChecked="{Binding HideAnswers}" VerticalAlignment="Top" Margin="16,0,0,0"
+                              ToolTip="Режим тренування: спершу відповідаєш сам, потім відкриваєш відповідь пробілом (H)"/>
+                    <TextBlock Text="{Binding Selected.Card.Category}" Style="{StaticResource Muted}" VerticalAlignment="Center"/>
+                </DockPanel>
+                <TextBlock DockPanel.Dock="Top" Text="{Binding Selected.Question}" FontSize="23" FontWeight="SemiBold" Foreground="{StaticResource TextBrush}" TextWrapping="Wrap" Margin="0,6,0,4"/>
+                <TextBlock DockPanel.Dock="Top" Text="{Binding Aliases}" Style="{StaticResource Muted}" TextWrapping="Wrap" MaxHeight="36" TextTrimming="CharacterEllipsis" Margin="0,0,0,12"/>
+                <WrapPanel DockPanel.Dock="Bottom" Margin="0,12,0,0">
+                    <WrapPanel.Resources>
+                        <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+                            <Setter Property="Margin" Value="0,0,8,4"/>
+                            <Setter Property="Focusable" Value="False"/>
+                        </Style>
+                    </WrapPanel.Resources>
+                    <Button Content="←" Command="{Binding PreviousCommand}" ToolTip="Попереднє (стрілка вліво)" AutomationProperties.Name="Попереднє"/>
+                    <Button Content="→" Command="{Binding NextCommand}" ToolTip="Наступне (стрілка вправо)" AutomationProperties.Name="Наступне"/>
+                    <Button Content="Випадкове" Command="{Binding PickRandomCommand}" ToolTip="З тих, що в списку. «Повторити» трапляються частіше, «Знаю» пропускаються (R). Повернутися: Backspace"/>
+                    <Button Command="{Binding MarkKnownCommand}" ToolTip="Клавіша 1. Ще раз: зняти позначку" AutomationProperties.Name="Знаю"><TextBlock Text="Знаю" Foreground="{StaticResource KnownBrush}"/></Button>
+                    <Button Command="{Binding MarkRepeatCommand}" ToolTip="Клавіша 2. Ще раз: зняти позначку" AutomationProperties.Name="Повторити"><TextBlock Text="Повторити" Foreground="{StaticResource RepeatBrush}"/></Button>
+                    <Button Command="{Binding ToggleFavoriteCommand}" ToolTip="Додати в обрані або прибрати (F)" AutomationProperties.Name="Обране">
+                        <TextBlock>
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Text" Value="☆"/>
+                                    <Style.Triggers><DataTrigger Binding="{Binding Selected.Favorite}" Value="True"><Setter Property="Text" Value="★"/><Setter Property="Foreground" Value="{StaticResource RepeatBrush}"/></DataTrigger></Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                    </Button>
+                </WrapPanel>
+                <Grid>
+                    <FlowDocumentScrollViewer md:MarkdownDocument.Text="{Binding Answer}" Zoom="{Binding Zoom, Mode=TwoWay}" MinZoom="60" MaxZoom="250"
+                                              Visibility="{Binding AnswerVisible, Converter={StaticResource Visible}}" VerticalScrollBarVisibility="Auto" AutomationProperties.Name="Відповідь"/>
+                    <Button Content="Показати відповідь (пробіл)" Command="{Binding ToggleAnswerCommand}" HorizontalAlignment="Center" VerticalAlignment="Center" Padding="20,10" Focusable="False"
+                            Visibility="{Binding AnswerHidden, Converter={StaticResource Visible}}"/>
+                </Grid>
+            </DockPanel>
+        </Border>
+    </Grid>
+</Window>
